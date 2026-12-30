@@ -1,0 +1,227 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Our Little Universe 💜</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#fbf6ff;color:#493b55;font-family:Arial,sans-serif}
+header{text-align:center;padding:28px 15px;background:#eadcff}
+h1{color:#8055a5;margin:5px}
+header p{margin:8px}
+main{max-width:650px;margin:auto;padding:18px}
+.card{background:white;padding:18px;border-radius:18px;margin:14px 0;box-shadow:0 3px 14px #d9c9e555}
+input,textarea,button{width:100%;padding:13px;margin:7px 0;border-radius:10px;border:1px solid #dac9e8;font:inherit}
+textarea{min-height:90px}
+button{background:#9b72bd;color:white;border:0;font-weight:bold}
+button.secondary{background:#eee3f7;color:#694c82}
+nav{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0}
+nav button{width:auto;flex:1;min-width:75px;padding:11px 5px}
+.item{padding:12px;background:#f8f1ff;border-radius:12px;margin:9px 0;overflow-wrap:anywhere}
+.small{font-size:13px;color:#806e8c}
+.hidden{display:none}
+</style>
+</head>
+<body>
+<header>
+<h1>🌙 Our Little Universe 💜</h1>
+<p>Just you, me, and our little world.</p>
+</header>
+<main>
+<div id="app" class="card">Loading our little universe...</div>
+</main>
+<script>
+const SUPABASE_URL = "https://bptbhrfyldmpxigwglab.supabase.co";
+const SUPABASE_KEY = "sb_publishable_w3v42n4jBLJuirBXkXPTig_UNwhrEg9";
+const db = window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+const app = document.getElementById("app");
+let coupleId = null;
+let currentUser = null;
+
+function safe(s){
+ return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+}
+function message(t){alert(t)}
+
+async function start(){
+ if(SUPABASE_KEY.includes("PASTE_")){
+  app.innerHTML="<h2>One little setup step 💜</h2><p>We still need to add your public Supabase key to this file.</p>";
+  return;
+ }
+ const {data:{session}}=await db.auth.getSession();
+ if(session){currentUser=session.user;await checkCouple();}
+ else showLogin();
+}
+
+function showLogin(){
+ app.innerHTML=`
+ <h2>Welcome, love 💜</h2>
+ <p>Sign in with your own email address. Your boyfriend will use his own email.</p>
+ <input id="email" type="email" placeholder="Your email address">
+ <button onclick="sendLogin()">Send me a sign-in link 💌</button>
+ <p class="small">Check your email and tap the sign-in link to continue.</p>`;
+}
+
+async function sendLogin(){
+ const email=document.getElementById("email").value.trim();
+ if(!email){message("Please enter your email.");return;}
+ const {error}=await db.auth.signInWithOtp({
+  email,
+  options:{emailRedirectTo:location.origin}
+ });
+ if(error)message(error.message);
+ else app.innerHTML="<h2>Check your email 💌</h2><p>We sent you a sign-in link. Open it on this phone to enter your little universe.</p>";
+}
+
+async function checkCouple(){
+ const {data,error}=await db.from("couple_members")
+  .select("couple_id").eq("user_id",currentUser.id).maybeSingle();
+ if(error){app.innerHTML="Could not load your account: "+safe(error.message);return;}
+ if(!data){showPairing();return;}
+ coupleId=data.couple_id;
+ showHome();
+}
+
+function showPairing(){
+ app.innerHTML=`
+ <h2>Let's create our universe 💜</h2>
+ <div class="card">
+ <h3>Create our couple</h3>
+ <p>You'll receive a private couple code to share with your boyfriend.</p>
+ <button onclick="createCouple()">Create our universe ✨</button>
+ </div>
+ <div class="card">
+ <h3>Join with our couple code</h3>
+ <input id="joincode" placeholder="Enter the shared couple code">
+ <button onclick="joinCouple()">Join our universe 💜</button>
+ </div>
+ <button class="secondary" onclick="logout()">Sign out</button>`;
+}
+
+function makeCode(){
+ const chars="ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+ const bytes=new Uint8Array(12);
+ crypto.getRandomValues(bytes);
+ return Array.from(bytes,b=>chars[b%chars.length]).join("");
+}
+
+async function createCouple(){
+ const code=makeCode();
+ const {data,error}=await db.rpc("create_couple",{p_code:code});
+ if(error){message(error.message);return;}
+ coupleId=data;
+ message("Your couple code is: "+code+"\\n\\nSave it and share it privately with your boyfriend. He must sign in with his own email and enter this same code.");
+ await showHome();
+}
+
+async function joinCouple(){
+ const code=document.getElementById("joincode").value.trim().toUpperCase();
+ if(!code){message("Please enter your couple code.");return;}
+ const {data,error}=await db.rpc("join_couple",{p_code:code});
+ if(error){message(error.message);return;}
+ coupleId=data;
+ message("You're together in your little universe! 💜");
+ await showHome();
+}
+
+async function logout(){
+ await db.auth.signOut();
+ coupleId=null;currentUser=null;showLogin();
+}
+
+function showHome(){
+ app.innerHTML=`
+ <h2>Welcome to our universe 💜</h2>
+ <p class="small">Signed in as ${safe(currentUser.email)}</p>
+ <nav>
+ <button onclick="showSection('memories')">Memories</button>
+ <button onclick="showSection('love_letters')">Letters</button>
+ <button onclick="showSection('bucket_list')">Bucket list</button>
+ <button onclick="showSection('diary_entries')">Our diary</button>
+ </nav>
+ <div id="content" class="card">
+ <h3>Our Little Universe 🌙</h3>
+ <p>A little space for our memories, dreams and love.</p>
+ <p>Choose a section above to get started.</p>
+ </div>
+ <button class="secondary" onclick="logout()">Sign out</button>`;
+}
+
+async function showSection(section){
+ const content=document.getElementById("content");
+ const settings={
+  memories:{title:"Our memories 📸",field:"content",placeholder:"Write a special memory..."},
+  love_letters:{title:"Love letters 💌",field:"content",placeholder:"Write a letter..."},
+  bucket_list:{title:"Our bucket list ✨",field:"item",placeholder:"Something we want to do together..."},
+  diary_entries:{title:"Our diary 📖",field:"content",placeholder:"Write about today..."}
+ };
+ const s=settings[section];
+ content.innerHTML=`
+ <h3>${s.title}</h3>
+ ${section==="love_letters"?'<input id="entrytitle" placeholder="Letter title">':""}
+ <textarea id="entrytext" placeholder="${s.placeholder}"></textarea>
+ <button onclick="saveEntry('${section}')">Save 💜</button>
+ <div id="entries">Loading...</div>`;
+ await loadEntries(section);
+}
+
+async function saveEntry(section){
+ const text=document.getElementById("entrytext").value.trim();
+ if(!text){message("Please write something first.");return;}
+ let row={couple_id:coupleId};
+ if(section==="bucket_list")row.item=text;
+ else row.content=text;
+ if(section==="love_letters"){
+  row.title=document.getElementById("entrytitle").value.trim()||"A letter for you";
+  row.sender_name=currentUser.email;
+ }
+ if(section==="diary_entries")row.entry_date=new Date().toISOString().slice(0,10);
+ const {error}=await db.from(section).insert(row);
+ if(error){message(error.message);return;}
+ await showSection(section);
+}
+
+async function loadEntries(section){
+ const target=document.getElementById("entries");
+ const {data,error}=await db.from(section).select("*")
+  .eq("couple_id",coupleId).order("created_at",{ascending:false});
+ if(error){target.textContent=error.message;return;}
+ if(!data.length){target.innerHTML="<p class='small'>Nothing here yet. Add your first one! 💜</p>";return;}
+ target.innerHTML=data.map(r=>{
+  const title=section==="love_letters"?safe(r.title)+"<br>":"";
+  const value=section==="bucket_list"?r.item:r.content;
+  const done=section==="bucket_list"&&r.is_done;
+  return `<div class="item">${title}
+  <div>${done?"✅ ":""}${safe(value)}</div>
+  <p class="small">${safe(r.created_at?new Date(r.created_at).toLocaleDateString():"")}</p>
+  ${section==="bucket_list"?`<button class="secondary" onclick="toggleDone('${r.id}',${!done})">${done?"Not done yet":"Mark as done 💜"}</button>`:""}
+  <button class="secondary" onclick="deleteEntry('${section}','${r.id}')">Delete</button>
+  </div>`;
+ }).join("");
+}
+
+async function toggleDone(id,value){
+ const {error}=await db.from("bucket_list").update({is_done:value}).eq("id",id);
+ if(error)message(error.message);else showSection("bucket_list");
+}
+
+async function deleteEntry(section,id){
+ if(!confirm("Delete this entry?"))return;
+ const {error}=await db.from(section).delete().eq("id",id);
+ if(error)message(error.message);else showSection(section);
+}
+
+db.auth.onAuthStateChange(async(event,session)=>{
+ if(event==="SIGNED_IN"&&session){
+  currentUser=session.user;
+  await checkCouple();
+ }
+});
+
+start();
+</script>
+</body>
+</html>
