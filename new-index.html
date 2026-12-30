@@ -70,7 +70,7 @@ async function sendLogin(){
  if(!email){message("Please enter your email.");return;}
  const {error}=await db.auth.signInWithOtp({
   email,
-  options:{emailRedirectTo:location.origin}
+  options:{emailRedirectTo:location.origin + "/new-index.html"}
  });
  if(error)message(error.message);
  else app.innerHTML="<h2>Check your email 💌</h2><p>We sent you a sign-in link. Open it on this phone to enter your little universe.</p>";
