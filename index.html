@@ -1,0 +1,173 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Our Little Universe 💜</title>
+<style>
+*{box-sizing:border-box}
+body{
+  margin:0;
+  font-family:Arial,sans-serif;
+  background:linear-gradient(145deg,#f8efff,#eee5ff,#fff0f7);
+  color:#49345e;
+  min-height:100vh;
+}
+header{
+  text-align:center;
+  padding:35px 15px 20px;
+}
+header h1{font-size:32px;margin:5px}
+header p{color:#9277aa}
+nav{
+  display:flex;justify-content:center;gap:8px;
+  flex-wrap:wrap;padding:10px;
+}
+nav button,.action{
+  border:0;border-radius:22px;padding:11px 16px;
+  background:#fff;color:#79549a;
+  cursor:pointer;font-weight:bold;
+}
+nav button.active,.action{
+  background:#a77bd0;color:white;
+}
+main{max-width:850px;margin:auto;padding:15px}
+.hero{
+  text-align:center;background:#ffffffc9;
+  border-radius:25px;padding:30px 18px;
+  box-shadow:0 8px 25px #b99bd522;
+}
+.hero .moon{font-size:48px}
+.hero h2{font-size:25px}
+.cards{
+  display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));
+  gap:13px;margin-top:20px;
+}
+.card{
+  background:#fff;border-radius:20px;padding:20px 12px;
+  text-align:center;box-shadow:0 5px 18px #b99bd522;
+}
+.card .emoji{font-size:30px}
+.card h3{margin:10px 0 5px}
+.section{
+  display:none;background:#fff;border-radius:22px;
+  padding:22px;margin-top:18px;
+}
+.section.show{display:block}
+input,textarea{
+  width:100%;padding:13px;margin:8px 0;
+  border:1px solid #e3d3f2;border-radius:12px;
+  font:inherit;background:#fffbff;
+}
+textarea{min-height:100px;resize:vertical}
+.entry{
+  padding:13px;margin-top:10px;background:#f7f0ff;
+  border-radius:13px;overflow-wrap:anywhere;
+}
+footer{text-align:center;padding:30px;color:#9277aa}
+</style>
+</head>
+<body>
+
+<header>
+  <div style="font-size:28px">🌙 ✨ 💜 ✨ 🌙</div>
+  <h1>Our Little Universe</h1>
+  <p>A tiny world made for two hearts.</p>
+</header>
+
+<nav>
+  <button class="active" onclick="showPage('home',this)">Home</button>
+  <button onclick="showPage('scrapbook',this)">Scrapbook</button>
+  <button onclick="showPage('letters',this)">Love Letters</button>
+  <button onclick="showPage('bucket',this)">Bucket List</button>
+  <button onclick="showPage('diary',this)">Our Diary</button>
+</nav>
+
+<main>
+  <div id="home" class="section show">
+    <div class="hero">
+      <div class="moon">🌙💜</div>
+      <h2>Welcome to our little universe!</h2>
+      <p>Even miles apart, we're under the same sky.</p>
+      <p>Two hearts. One little universe. Forever us. ♡</p>
+    </div>
+
+    <div class="cards">
+      <div class="card"><div class="emoji">📸</div><h3>Our Memories</h3><p>Little moments, big feelings.</p></div>
+      <div class="card"><div class="emoji">💌</div><h3>Love Letters</h3><p>Words from my heart to yours.</p></div>
+      <div class="card"><div class="emoji">🌷</div><h3>Our Bucket List</h3><p>Dreaming of things we'll do.</p></div>
+      <div class="card"><div class="emoji">📖</div><h3>Our Diary</h3><p>Our story, one day at a time.</p></div>
+    </div>
+  </div>
+
+  <div id="scrapbook" class="section">
+    <h2>📸 Our Love Scrapbook</h2>
+    <p>Save little memories and moments together.</p>
+    <input id="memory" placeholder="Write a special memory...">
+    <button class="action" onclick="addEntry('memory','memories')">Save memory 💜</button>
+    <div id="memories"></div>
+  </div>
+
+  <div id="letters" class="section">
+    <h2>💌 Love Letters</h2>
+    <p>Leave a little love note.</p>
+    <textarea id="letter" placeholder="Dear my love..."></textarea>
+    <button class="action" onclick="addEntry('letter','savedLetters')">Save letter 💌</button>
+    <div id="savedLetters"></div>
+  </div>
+
+  <div id="bucket" class="section">
+    <h2>🌷 Our Bucket List</h2>
+    <p>Things we want to do together.</p>
+    <input id="dream" placeholder="Our next adventure...">
+    <button class="action" onclick="addEntry('dream','dreams')">Add to our list ✨</button>
+    <div id="dreams"></div>
+  </div>
+
+  <div id="diary" class="section">
+    <h2>📖 Our Little Diary</h2>
+    <p>Write about your day.</p>
+    <textarea id="diaryEntry" placeholder="Today, I want to tell you..."></textarea>
+    <button class="action" onclick="addEntry('diaryEntry','diaryEntries')">Save today's entry 💜</button>
+    <div id="diaryEntries"></div>
+  </div>
+</main>
+
+<footer>
+  Made with endless love 💜<br>
+  Our Little Universe · Just us two 🌙
+</footer>
+
+<script>
+function showPage(id,button){
+  document.querySelectorAll('.section').forEach(s=>s.classList.remove('show'));
+  document.getElementById(id).classList.add('show');
+  document.querySelectorAll('nav button').forEach(b=>b.classList.remove('active'));
+  button.classList.add('active');
+}
+function addEntry(inputId,storageKey){
+  const input=document.getElementById(inputId);
+  const value=input.value.trim();
+  if(!value){alert('Write something first 💜');return;}
+  const entries=JSON.parse(localStorage.getItem(storageKey)||'[]');
+  entries.unshift(value);
+  localStorage.setItem(storageKey,JSON.stringify(entries));
+  input.value='';
+  renderEntries(storageKey);
+}
+function renderEntries(storageKey){
+  const target=document.getElementById(storageKey);
+  const entries=JSON.parse(localStorage.getItem(storageKey)||'[]');
+  target.innerHTML='';
+  entries.forEach(entry=>{
+    const div=document.createElement('div');
+    div.className='entry';
+    div.textContent=entry;
+    target.appendChild(div);
+  });
+}
+['memories','savedLetters','dreams','diaryEntries'].forEach(renderEntries);
+</script>
+</body>
+</html>
