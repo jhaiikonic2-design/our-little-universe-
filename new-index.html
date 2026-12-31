@@ -161,10 +161,26 @@ async function showSection(section){
  const s=settings[section];
  content.innerHTML=`
  <h3>${s.title}</h3>
- ${section==="love_letters"?'<input id="entrytitle" placeholder="Letter title">':""}
+
+ ${section==="love_letters"?`
+ <div class="card">
+  <h3>💌 Send him a little love letter</h3>
+  <input id="secretTitle" placeholder="Letter title...">
+  <textarea id="secretContent" placeholder="Write something from your heart..."></textarea>
+  <input id="secretSender" placeholder="Your name or nickname">
+  <button onclick="createSecretLetter()">Create my letter link 💜</button>
+  <p id="secretLetterResult"></p>
+ </div>
+ `:""}
+
+ ${section!=="love_letters"?`
  <textarea id="entrytext" placeholder="${s.placeholder}"></textarea>
  <button onclick="saveEntry('${section}')">Save 💜</button>
+ `:""}
+
  <div id="entries">Loading...</div>`;
+
+await loadEntries(section);
  await loadEntries(section);
 }
 
