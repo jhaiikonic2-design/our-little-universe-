@@ -222,6 +222,66 @@ db.auth.onAuthStateChange(async(event,session)=>{
 });
 
 start();
+async function createSecretLetter() {
+  const title = document.getElementById("secretTitle").value.trim();
+  const content = document.getElementById("secretContent").value.trim();
+  const sender = document.getElementById("secretSender").value.trim() || "Your love";
+  const result = document.getElementById("secretLetterResult");
+
+  if (!title || !content) {
+    result.textContent = "Please write a title and your letter 💜";
+    return;
+  }
+
+  result.textContent = "Creating your letter...";
+
+  const { data: userData, error: userError } = await db.auth.getUser();
+
+  if (userError || !userData.user) {
+    result.textContent = "Please log in again.";
+    return;
+  }
+
+  const { data: member, error: memberError } = await db
+    .from("couple_members")
+    .select("couple_id")
+    .eq("user_id", userData.user.id)
+    .single();
+
+  if (memberError || !member) {
+    result.textContent = "Could not find your couple account.";
+    return;
+  }
+
+  const { data, error } = await db
+    .from("secret_letters")
+    .insert({
+      couple_id: member.couple_id,
+      title: title,
+      content: content,
+      sender_name: sender
+    })
+    .select("access_token")
+    .single();
+
+  if (error) {
+    result.textContent = "Error: " + error.message;
+    return;
+  }
+
+  const link = window.location.origin + "/letter.html?token=" + data.access_token;
+
+  result.innerHTML = "";
+  const message = document.createElement("p");
+  message.textContent = "Your love letter is ready! 💌";
+
+  const anchor = document.createElement("a");
+  anchor.href = link;
+  anchor.textContent = "Open your letter link";
+  anchor.target = "_blank";
+
+  result.append(message, anchor);
+}
 </script>
 </body>
 </html>

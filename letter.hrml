@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A Little Letter for You 💜</title>
+<style>
+*{box-sizing:border-box}
+body{
+  margin:0;min-height:100vh;
+  display:flex;align-items:center;justify-content:center;
+  background:linear-gradient(135deg,#f8edff,#e8d5fa,#fce8f5);
+  font-family:Georgia,serif;color:#76518e;padding:20px;
+}
+.container{text-align:center;width:100%;max-width:430px}
+h1{font-size:27px}
+.envelope{
+  width:280px;height:185px;margin:55px auto;
+  background:#c9a5e5;position:relative;
+  border-radius:8px;cursor:pointer;
+  box-shadow:0 12px 30px #9c78b855;
+}
+.envelope:before{
+  content:"";position:absolute;top:0;left:0;
+  border-left:140px solid transparent;
+  border-right:140px solid transparent;
+  border-top:105px solid #b58bd8;
+  transform-origin:top;transition:transform .7s;z-index:3;
+}
+.envelope:after{
+  content:"💜";position:absolute;top:75px;left:120px;
+  font-size:40px;z-index:4;
+}
+.envelope.open:before{transform:rotateX(180deg)}
+.letter{
+  display:none;background:#fffafd;padding:25px;
+  border-radius:18px;box-shadow:0 10px 30px #9c78b833;
+  text-align:left;line-height:1.8;white-space:pre-wrap;
+}
+.letter.show{display:block;animation:appear .8s}
+@keyframes appear{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
+button{
+  border:0;border-radius:25px;padding:13px 25px;
+  background:#a77acb;color:white;font-size:16px;cursor:pointer;
+}
+</style>
+</head>
+<body>
+<div class="container">
+  <h1>💌 A little letter for you</h1>
+  <p>Someone has sent you a piece of their heart.</p>
+  <div class="envelope" id="envelope" onclick="openLetter()"></div>
+  <p id="hint">Tap the envelope to open it ♡</p>
+  <div class="letter" id="letter">
+    <h2 id="title"></h2>
+    <p id="sender"></p>
+    <div id="content"></div>
+    <p style="text-align:center">Forever yours, 💜</p>
+  </div>
+</div>
+<script>
+const params = new URLSearchParams(location.search);
+const token = params.get("token");
+const SUPABASE_URL = "https://bptbhrfyldmpxigwglab.supabase.co";
+const SUPABASE_KEY = "sb_publishable_w3v42n4jBLJuirBXkXPTig_UNwhrEg9";
+
+async function openLetter(){
+  if(!token){
+    document.getElementById("hint").textContent="This letter link is incomplete. 💜";
+    return;
+  }
+
+  const hint=document.getElementById("hint");
+  hint.textContent="Opening your letter... 💜";
+
+  try{
+    const response=await fetch(
+      SUPABASE_URL+"/rest/v1/rpc/open_secret_letter",
+      {
+        method:"POST",
+        headers:{
+          "Content-Type":"application/json",
+          "apikey":SUPABASE_KEY,
+          "Authorization":"Bearer "+SUPABASE_KEY
+        },
+        body:JSON.stringify({p_token:token})
+      }
+    );
+
+    const data=await response.json();
+    if(!response.ok || !data.length){
+      hint.textContent="This letter could not be found. 💌";
+      return;
+    }
+
+    document.getElementById("title").textContent=data[0].title;
+    document.getElementById("sender").textContent="From: "+data[0].sender_name;
+    document.getElementById("content").textContent=data[0].content;
+
+    document.getElementById("envelope").classList.add("open");
+    document.getElementById("letter").classList.add("show");
+    hint.textContent="A little piece of my heart for you ♡";
+  }catch(error){
+    hint.textContent="Something went wrong. Please try again.";
+  }
+}
+</script>
+</body>
+</html>

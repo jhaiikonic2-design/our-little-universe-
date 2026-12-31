@@ -116,6 +116,29 @@ footer{text-align:center;padding:30px;color:#9277aa}
     <button class="action" onclick="addEntry('letter','savedLetters')">Save letter 💌</button>
     <div id="savedLetters"></div>
   </div>
+  CREATE OR REPLACE FUNCTION public.open_secret_letter(p_token uuid)
+RETURNS TABLE (
+  title text,
+  content text,
+  sender_name text,
+  created_at timestamptz
+)
+LANGUAGE sql
+SECURITY DEFINER
+SET search_path = public
+AS $$
+  SELECT
+    l.title,
+    l.content,
+    l.sender_name,
+    l.created_at
+  FROM public.secret_letters l
+  WHERE l.access_token = p_token
+  LIMIT 1;
+$$;
+
+REVOKE ALL ON FUNCTION public.open_secret_letter(uuid) FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION public.open_secret_letter(uuid) TO anon, authenticated;
 
   <div id="bucket" class="section">
     <h2>🌷 Our Bucket List</h2>
