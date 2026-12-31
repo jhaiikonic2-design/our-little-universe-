@@ -115,6 +115,19 @@ footer{text-align:center;padding:30px;color:#9277aa}
     <textarea id="letter" placeholder="Dear my love..."></textarea>
     <button class="action" onclick="addEntry('letter','savedLetters')">Save letter 💌</button>
     <div id="savedLetters"></div>
+    <div class="card" id="secretLetterCreator">
+  <h2>💌 Send him a little love letter</h2>
+
+  <input id="secretTitle" placeholder="Letter title...">
+
+  <textarea id="secretContent" placeholder="Write something from your heart..."></textarea>
+
+  <input id="secretSender" placeholder="Your name or nickname">
+
+  <button onclick="createSecretLetter()">Create my letter link 💜</button>
+
+  <p id="secretLetterResult"></p>
+</div>
   </div>
   CREATE OR REPLACE FUNCTION public.open_secret_letter(p_token uuid)
 RETURNS TABLE (
